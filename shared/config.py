@@ -169,12 +169,16 @@ RS_THRESHOLDS = {
 }
 
 # ATR-based risk parameters (not fixed percentages)
+# Target multipliers are R-multiples of the 1.5×ATR stop (1.8R / 3R / 5R)
+# so the Gold MIN_RR_T1 = 1.8 filter stays satisfied by construction.
+# Gold implements these as TARGET_R_T1/T2/T3; in ATR multiples:
+# 1.8R = 2.7×ATR, 3R = 4.5×ATR, 5R = 7.5×ATR.
 ATR_PARAMS = {
     "atr_period":     14,     # ATR lookback
     "sl_multiplier":  1.5,    # stop-loss = entry - ATR × multiplier
-    "target_1_mult":  2.0,    # first target = entry + ATR × multiplier
-    "target_2_mult":  3.0,    # second target
-    "target_3_mult":  5.0,    # third target (runner)
+    "target_1_mult":  2.7,    # first target  = 1.8R (sell 50%)
+    "target_2_mult":  4.5,    # second target = 3R
+    "target_3_mult":  7.5,    # third target  = 5R (runner)
 }
 
 # Market Regime (Nifty EMA + RSI)

@@ -7,7 +7,11 @@
 # MAGIC %md
 # MAGIC # Bronze — NSE Nifty 50 Index Ingest
 # MAGIC
-# MAGIC Downloads daily Nifty 50 index OHLCV data from UC Volume (uploaded by GitHub Actions at 6 PM IST) and writes to `workspace.bronze_swing.nifty_index`. Idempotent — safe to re-run for any date. Includes smart date detection, data validation, audit trail, and quality checks.
+# MAGIC Loads daily Nifty 50 index OHLCV data from UC Volume (CSV uploaded by GitHub Actions via Yahoo Finance API) and writes to `workspace.bronze_swing.nifty_index`. Idempotent — safe to re-run for any date. Includes smart date detection, data validation, audit trail, and quality checks.
+# MAGIC
+# MAGIC **Data source**: Yahoo Finance (`^NSEI`) via GitHub Actions → UC Volume → this notebook. Yahoo Finance is used because NSE's API is blocked from GitHub Actions (anti-bot protection returns HTML instead of JSON).
+# MAGIC
+# MAGIC **File format**: `nifty50_DDMMYYYY.csv` with columns: TRADE_DATE, OPEN, HIGH, LOW, CLOSE, VOLUME.
 
 # COMMAND ----------
 
@@ -391,28 +395,30 @@ def run_nifty_quality_check(trade_date: date = None) -> bool:
 # ── MAIN EXECUTION ────────────────────────────────────────────
 # Choose the mode for this run. Uncomment exactly ONE block.
 
-# \u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550
+# ═══════════════════════════════════════════════════════
 # MODE A — FIRST TIME SETUP (run ONCE)
+# Creates table + loads historical data from UC Volume
+# ═══════════════════════════════════════════════════════
 # setup_schema()
-#run_daily_nifty_load()
-# \u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550
+# run_daily_nifty_load()
 
-# \u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550
-# MODE B — DAILY SCHEDULED JOB
+# ═══════════════════════════════════════════════════════
+# MODE B — DAILY SCHEDULED JOB (after GitHub Actions at 6 PM IST)
+# Reads nifty50_DDMMYYYY.csv from UC Volume
+# ═══════════════════════════════════════════════════════
 run_daily_nifty_load()
-# \u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550
 
-# \u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550
-# MODE C — MANUAL RECOVERY (specific date re-load)
+# ═══════════════════════════════════════════════════════
+# MODE C — MANUAL RECOVERY (re-load a specific date from Volume)
+# ═══════════════════════════════════════════════════════
 # recover_date = date(2026, 9, 18)
 # batch_id = f"nifty_recovery_{datetime.utcnow().strftime('%Y%m%d_%H%M%S')}"
 # ingest_nifty_for_date(recover_date, batch_id, force=True)
 # run_nifty_quality_check(recover_date)
-# \u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550
 
-# \u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550
+# ═══════════════════════════════════════════════════════
 # MODE D — INSPECT BRONZE TABLE
-# \u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550
+# ═══════════════════════════════════════════════════════
 print("=" * 60)
 print("\U0001f4ca Nifty 50 Index — Bronze Table Status")
 print("=" * 60)
