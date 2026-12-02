@@ -1,0 +1,17 @@
+{
+  "model": "opus",
+  "permissions": {
+    "ask": [
+      "Bash(databricks jobs *)",
+      "Bash(databricks workspace *)",
+      "Bash(databricks api *)",
+      "Bash(git push *)"
+    ],
+    "deny": [
+      "Bash(databricks fs rm *)",
+      "Bash(databricks workspace delete *)",
+      "Bash(databricks tokens *)",
+      "Bash(databricks auth token *)"
+    ]
+  }
+}
